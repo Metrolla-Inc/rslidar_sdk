@@ -31,7 +31,12 @@ RUN git clone https://github.com/RoboSense-LiDAR/rslidar_msg.git \
 
 # Build the workspace
 WORKDIR /ros2_ws
-RUN . /opt/ros/jazzy/setup.sh && colcon build --event-handlers console_direct+
+# COLCON_MAKE_JOBS (optional): make's parallelism inside the build. Unset (the default, every CI
+# build), make runs as before. An 8 GB arm64 unit (Jetson Orin Nano) builds natively with 2.
+ARG COLCON_MAKE_JOBS=
+RUN . /opt/ros/jazzy/setup.sh && \
+    if [ -n "${COLCON_MAKE_JOBS}" ]; then export MAKEFLAGS="-j${COLCON_MAKE_JOBS}"; fi && \
+    colcon build --event-handlers console_direct+
 
 # Metrolla driver contract (opt-in with METROLLA_DRIVER_CONTRACT=1; docs/METROLLA_DRIVER_CONTRACT.md).
 # selfcheck renders every model against the vendor config this image reads, so a vendor update that
