@@ -1,4 +1,9 @@
-FROM ros:jazzy-ros-base
+# The base is pinned by its multi-platform index digest (ros:jazzy-ros-base: linux/amd64 and linux/arm64, read
+# 29 Nov 2026; the same index as ros:jazzy-ros-base-noble), so every tag builds from the same base on both
+# platforms (release requirement: an image's base is pinned by digest). rs_driver and rslidar_msg are pinned below.
+FROM ros:jazzy-ros-base@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6
+# Every LIDAR_MODEL the contract takes (docker/rslidar_env.py MODELS), read by metrolla-edge.
+LABEL com.metrolla.driver.models="rs128,rs16,rs32,rs48,rs80,rsairy,rsairylite-eth,rsbp,rse1,rsemx,rsfairy,rshelios,rshelios-16p,rsm1,rsm1-jumbo,rsm2,rsm3,rsmx,rsp128,rsp48,rsp80"
 
 # Install dependencies
 RUN apt-get update && apt-get install -y \
