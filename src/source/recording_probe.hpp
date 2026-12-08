@@ -13,13 +13,12 @@
 // can make a point cloud of the file at all (wrong lidar_type, no DIFOP: none).
 #pragma once
 
-#include "msg/rs_msg/lidar_point_cloud_msg.hpp"
-
-#include <rs_driver/api/lidar_driver.hpp>
-
+// The standard headers first: rs_driver's headers use std::shared_ptr, uint8_t etc. and rely on
+// earlier includes for them (in the node: the ROS headers).
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -27,6 +26,10 @@
 #include <string>
 #include <thread>
 #include <vector>
+
+#include "msg/rs_msg/lidar_point_cloud_msg.hpp"
+
+#include <rs_driver/api/lidar_driver.hpp>
 
 namespace metrolla
 {

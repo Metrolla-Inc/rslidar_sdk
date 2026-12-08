@@ -7,6 +7,10 @@
 //
 // CONFIG.yaml is a file the contract rendered (docker/rslidar_env.py), with pcap_path pointed at
 // the test's capture. RECORDING 1 is the node's -p metrolla_recording:=true.
+// rs_driver's headers use uint8_t etc. and rely on an earlier include of <cstdint> (in the node:
+// the ROS headers); without ROS it comes first here.
+#include <cstdint>
+
 #include "source/source_driver.hpp"
 
 #include <chrono>
