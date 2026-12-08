@@ -22,6 +22,32 @@ without rviz, C++17, `.gitmodules` URL to GitHub, README/CHANGELOG notes. The me
 conflict (CHANGELOG.md, both sides kept). None of the vendor's changes touch these files except
 CHANGELOG and README.
 
+## Recording playback (v1.5.20-metrolla.2, 8 Dec 2026): changes to the vendor's rslidar_sdk files
+
+rs_driver (the submodule, `897b14d`) is not changed. In this fork's rslidar_sdk code, everything is
+behind the node parameter `metrolla_recording` (default false; the contract passes
+`-p metrolla_recording:=true` only with `RECORDING_FILE`), so legacy mode, the live contract and
+the vendor's own `msg_source: 3` run the vendor's code as before:
+
+| File | Change | Why |
+|---|---|---|
+| `node/rslidar_sdk_node.cpp` | declares the parameters `metrolla_recording` (bool, false) and `recording_state_file` (string, empty), reads `METROLLA_RECORDING_STARTED_AT`, and configures `metrolla::RecordingState` before the sources start | the switch, and where the playback state goes |
+| `src/source/source_driver.hpp` | `SourceDriver::init`: for a pcap source with the switch on, runs `metrolla::ProbeRecording` before the driver is created, sets `pcap_rate` from the measured frame period, and ends with exit 1 and one line when rs_driver decodes no cloud from the file | rs_driver's reader plays one frame per `100 ms / pcap_rate` whatever the capture's own rate (`input_pcap.hpp`, `millisec_to_delay_`); a 20 Hz capture played at half speed |
+| `src/source/source_driver.hpp` | `SourceDriver::putException`: with the switch on, `ERRCODE_PCAPREPEAT` and `ERRCODE_PCAPEXIT` go to `metrolla::RecordingState` (loop count, end of a single play) and are not logged as `Info_PcapRepeat` / `Info_PcapExit` | a looped 1 s file logged a line a second for ever; the host needs the loop count and one end line |
+| `src/source/source_driver.hpp` | `SourceDriver::processPointCloud`: with the switch on, calls `metrolla::RecordingState::Poll` after each cloud and each 1 ms wait | writes the state at most once a second, and the end once the last cloud is out |
+| `src/manager/recording_state.hpp` | new file, Metrolla's | the state file writer (atomic) and the end-of-play line |
+| `src/source/recording_probe.hpp` | new file, Metrolla's | the measuring pass: rs_driver's own `LidarDriver` over the start of the file |
+
+Read from the vendor's code and left as it is: the node already stays up after the reader thread
+ends at the end of a file played once (its main thread waits for a signal), so no change was
+needed for "stay up idle". The reader's choices (libpcap, the fixed 42-byte payload offset, the
+filter by destination port, the original length copied) are checked for by the contract before
+the node starts (docs/METROLLA_DRIVER_CONTRACT.md, "Recording playback").
+
+Proof: `tests/unit/test_recording_play.py` plays captures through `SourceDriver` with the switch on
+and off (off: the vendor's 10 frames a second and its `Info_PcapRepeat` lines);
+`tests/unit/test_recording_state.py` pins where the vendor code calls the Metrolla code.
+
 ## rslidar_sdk 7c4ea25 to 8b4b4b7
 
 Documentation, `package.xml` (version 1.5.20, maintainer), and comments in `config/config.yaml`
