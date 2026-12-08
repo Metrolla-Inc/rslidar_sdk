@@ -1,0 +1,4 @@
+exit: 1
+--- stdout
+--- stderr
+rslidar-driver: refusing to start: RECORDING_FILE='/var/lib/metrolla/recordings/helios-vlan.pcap': its 12 UDP packets to DATA_PORT 6699 are VLAN-tagged (802.1Q), and the driver's reader matches untagged frames only; accepted: an untagged capture. Strip the tag on the host: tcprewrite --enet-vlan=del -i IN -o OUT

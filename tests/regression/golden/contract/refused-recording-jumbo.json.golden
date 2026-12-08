@@ -1,0 +1,9 @@
+exit: 1
+--- stdout
+{
+  "refused": [
+    "LIDAR_MODEL='rsm1-jumbo' cannot be used with RECORDING_FILE: rs_driver reads a jumbo-packet capture with a different reader (fragment reassembly, its own pacing) that this image does not check or test; accepted with a recording: every other model"
+  ]
+}
+--- stderr
+rslidar-driver: refusing to start: LIDAR_MODEL='rsm1-jumbo' cannot be used with RECORDING_FILE: rs_driver reads a jumbo-packet capture with a different reader (fragment reassembly, its own pacing) that this image does not check or test; accepted with a recording: every other model

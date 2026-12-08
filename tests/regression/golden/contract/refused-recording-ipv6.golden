@@ -1,0 +1,4 @@
+exit: 1
+--- stdout
+--- stderr
+rslidar-driver: refusing to start: RECORDING_FILE='/var/lib/metrolla/recordings/helios-ipv6.pcap': 13 packets to DATA_PORT 6699 or DEVICE_PORT 7788 use IPv6 (the reader assumes a 20-byte IPv4 header); the driver reads the payload at a fixed offset and would misread them; accepted: untagged Ethernet, IPv4 without options, unfragmented UDP

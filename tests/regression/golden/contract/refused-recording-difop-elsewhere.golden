@@ -1,0 +1,4 @@
+exit: 1
+--- stdout
+--- stderr
+rslidar-driver: refusing to start: RECORDING_FILE='/var/lib/metrolla/recordings/helios-difop-7789.pcap' has no DIFOP packet to DEVICE_PORT 7788; its DIFOP packets (starting a5 ff) go to port 7789. Accepted: set DEVICE_PORT=7789

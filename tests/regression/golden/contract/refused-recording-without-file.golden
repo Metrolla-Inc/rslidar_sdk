@@ -1,0 +1,7 @@
+exit: 1
+--- stdout
+--- stderr
+rslidar-driver: refusing to start: RECORDING_FORMAT='pcap' is set without RECORDING_FILE; accepted: unset, or together with RECORDING_FILE
+rslidar-driver: refusing to start: RECORDING_LOOP='0' is set without RECORDING_FILE; accepted: unset, or together with RECORDING_FILE
+rslidar-driver: refusing to start: RECORDING_STAMPS='recorded' is set without RECORDING_FILE; accepted: unset, or together with RECORDING_FILE
+rslidar-driver: refusing to start: RECORDING_STATE_FILE='/run/metrolla/recording-state/east.json' is set without RECORDING_FILE; accepted: unset, or together with RECORDING_FILE

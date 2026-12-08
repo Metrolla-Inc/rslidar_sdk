@@ -1,0 +1,9 @@
+exit: 1
+--- stdout
+{
+  "refused": [
+    "RECORDING_FILE='/var/lib/metrolla/recordings/helios-two-links.pcapng' has link type 113 (Linux cooked capture); the driver reads every record as an untagged Ethernet frame and would misread it; accepted: link type 1 (Ethernet) on every interface of the file. Record on the sensor's Ethernet interface (tcpdump -i <interface>, not -i any, which writes Linux cooked capture)"
+  ]
+}
+--- stderr
+rslidar-driver: refusing to start: RECORDING_FILE='/var/lib/metrolla/recordings/helios-two-links.pcapng' has link type 113 (Linux cooked capture); the driver reads every record as an untagged Ethernet frame and would misread it; accepted: link type 1 (Ethernet) on every interface of the file. Record on the sensor's Ethernet interface (tcpdump -i <interface>, not -i any, which writes Linux cooked capture)

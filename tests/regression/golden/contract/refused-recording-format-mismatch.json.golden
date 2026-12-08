@@ -1,0 +1,9 @@
+exit: 1
+--- stdout
+{
+  "refused": [
+    "RECORDING_FORMAT=pcap but RECORDING_FILE='/var/lib/metrolla/recordings/helios.pcapng' is a pcapng file; accepted: RECORDING_FORMAT=pcapng for this file (the driver reads both; no conversion is needed)"
+  ]
+}
+--- stderr
+rslidar-driver: refusing to start: RECORDING_FORMAT=pcap but RECORDING_FILE='/var/lib/metrolla/recordings/helios.pcapng' is a pcapng file; accepted: RECORDING_FORMAT=pcapng for this file (the driver reads both; no conversion is needed)

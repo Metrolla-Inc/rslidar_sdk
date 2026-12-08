@@ -1,0 +1,4 @@
+exit: 1
+--- stdout
+--- stderr
+rslidar-driver: refusing to start: RECORDING_FILE='/var/lib/metrolla/recordings/helios-snap.pcap': 13 packets to DATA_PORT 6699 or DEVICE_PORT 7788 were captured cut short (snap length below the packet size); the driver reads each for its original length, past what the file holds. Record with tcpdump -s 0
