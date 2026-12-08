@@ -104,8 +104,10 @@ def helios_intensity(block: int, laser: int) -> int:
     return (block * 7 + laser * 11) % 256
 
 
-def helios_msop(packet: int, ts: float) -> bytes:
-    """MSOP packet number `packet` (0..149) of a rotation, stamped `ts` (sensor UTC)."""
+def helios_msop(packet: int, ts: float, step: int = HELIOS_STEP) -> bytes:
+    """MSOP packet number `packet` of a rotation (0..149 at 600 rpm), stamped `ts` (sensor UTC).
+    `step` is the azimuth between blocks in 0.01 degree: 20 at 600 rpm, 40 at 1200 rpm (75 packets
+    a rotation; the recording tests use it for a 20 Hz capture)."""
     pkt = bytearray(1248)
     pkt[0:4] = HELIOS_MSOP_ID
     pkt[20:30] = _utc(ts)
@@ -113,7 +115,7 @@ def helios_msop(packet: int, ts: float) -> bytes:
     for b in range(HELIOS_BLOCKS):
         block = packet * HELIOS_BLOCKS + b
         pkt[off:off + 2] = b"\xff\xee"
-        pkt[off + 2:off + 4] = struct.pack(">H", block * HELIOS_STEP)
+        pkt[off + 2:off + 4] = struct.pack(">H", block * step)
         for laser in range(HELIOS_LASERS):
             o = off + 4 + 3 * laser
             pkt[o:o + 2] = struct.pack(">H", helios_distance(block, laser))
