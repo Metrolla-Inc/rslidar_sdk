@@ -1,8 +1,18 @@
 # CHANGELOG
 
-## [Unreleased]
+## [Unreleased] (next tag: v1.5.20-metrolla.2)
 
 ### Added
+- Contract: recording playback from a file. `RECORDING_FILE` (a pcap or pcapng capture under
+  `/var/lib/metrolla/recordings/`), `RECORDING_FORMAT` (`pcap`, `pcapng`), `RECORDING_LOOP`,
+  `RECORDING_STAMPS` (`now`, `recorded`) and `RECORDING_STATE_FILE`; `SENSOR_IP` is optional with a
+  recording and no sensor is contacted (`--network none` works). The capture is checked before the
+  driver starts; the node plays it at the capture's own frame rate, counts the loops and, after a
+  single play, logs `recording ended (played once)` and stays up. `RECORDING_METADATA` is refused
+  (no side file: the angles are in the capture's DIFOP packets). Image label
+  `com.metrolla.driver.recording="pcap,pcapng"`. docs/METROLLA_DRIVER_CONTRACT.md, "Recording
+  playback"; legacy mode and the live contract's rendered configuration are unchanged
+  (`check --json` gains `recording` and the `RECORDING_*` entries of `sources`).
 - Added support for **ROS2 Jazzy** (Ubuntu 24.04).
 - Added `Dockerfile` for ROS2 Jazzy build (now includes automatic `rs_driver` submodule handling).
 - Added a dedicated `ros_entrypoint.sh` for the Docker image to source both ROS and local workspace.
