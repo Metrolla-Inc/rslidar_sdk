@@ -1,0 +1,19 @@
+exit: 1
+--- stdout
+{
+  "refused": [
+    "RECORDING_FILE='/data/../east.pcap' is not a path this image reads; accepted: an absolute path under /var/lib/metrolla/recordings/ of letters, digits, '_', '.', '-' and '/', without '.' or '..' components, for example /var/lib/metrolla/recordings/east.pcap",
+    "RECORDING_FORMAT='mf4' is not a recording format this driver reads; accepted: pcap or pcapng (rs_driver reads the file with libpcap). Convert anything else on the host: editcap -F pcap IN OUT",
+    "RECORDING_LOOP='yes' is not 1 or 0; accepted: 1 (play the file in a loop, the default) or 0 (play it once, then stay up idle)",
+    "RECORDING_STAMPS='sensor' is not now or recorded; accepted: now (clouds stamped with the host clock, the default) or recorded (the packets' own time, the sensor's clock when the capture was made)",
+    "RECORDING_STATE_FILE='/tmp/east.json' is not a state file path this image writes; accepted: /run/metrolla/recording-state/<name>.json, the name of letters, digits, '_', '.' and '-' (no directories), for example /run/metrolla/recording-state/east.json",
+    "RECORDING_METADATA='/var/lib/metrolla/recordings/east.json' is not used by this driver; accepted: unset. A RoboSense capture needs no side file: the calibration angles are in the sensor's DIFOP packets, which must be in the capture"
+  ]
+}
+--- stderr
+rslidar-driver: refusing to start: RECORDING_FILE='/data/../east.pcap' is not a path this image reads; accepted: an absolute path under /var/lib/metrolla/recordings/ of letters, digits, '_', '.', '-' and '/', without '.' or '..' components, for example /var/lib/metrolla/recordings/east.pcap
+rslidar-driver: refusing to start: RECORDING_FORMAT='mf4' is not a recording format this driver reads; accepted: pcap or pcapng (rs_driver reads the file with libpcap). Convert anything else on the host: editcap -F pcap IN OUT
+rslidar-driver: refusing to start: RECORDING_LOOP='yes' is not 1 or 0; accepted: 1 (play the file in a loop, the default) or 0 (play it once, then stay up idle)
+rslidar-driver: refusing to start: RECORDING_STAMPS='sensor' is not now or recorded; accepted: now (clouds stamped with the host clock, the default) or recorded (the packets' own time, the sensor's clock when the capture was made)
+rslidar-driver: refusing to start: RECORDING_STATE_FILE='/tmp/east.json' is not a state file path this image writes; accepted: /run/metrolla/recording-state/<name>.json, the name of letters, digits, '_', '.' and '-' (no directories), for example /run/metrolla/recording-state/east.json
+rslidar-driver: refusing to start: RECORDING_METADATA='/var/lib/metrolla/recordings/east.json' is not used by this driver; accepted: unset. A RoboSense capture needs no side file: the calibration angles are in the sensor's DIFOP packets, which must be in the capture

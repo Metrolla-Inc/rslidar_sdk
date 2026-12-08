@@ -1,0 +1,9 @@
+exit: 1
+--- stdout
+{
+  "refused": [
+    "RECORDING_FILE='/var/lib/metrolla/recordings/helios-nodifop.pcap' has MSOP packets to DATA_PORT 6699 but no DIFOP packet (starting a5 ff) to DEVICE_PORT 7788 or any other port. RS-Helios takes its calibration angles from the sensor's DIFOP packets and the driver makes no cloud without them; accepted: a capture of both ports. Record with tcpdump -s 0 -i <interface> -w OUT.pcap 'udp and (dst port 6699 or dst port 7788)'"
+  ]
+}
+--- stderr
+rslidar-driver: refusing to start: RECORDING_FILE='/var/lib/metrolla/recordings/helios-nodifop.pcap' has MSOP packets to DATA_PORT 6699 but no DIFOP packet (starting a5 ff) to DEVICE_PORT 7788 or any other port. RS-Helios takes its calibration angles from the sensor's DIFOP packets and the driver makes no cloud without them; accepted: a capture of both ports. Record with tcpdump -s 0 -i <interface> -w OUT.pcap 'udp and (dst port 6699 or dst port 7788)'

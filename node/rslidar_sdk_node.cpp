@@ -31,9 +31,11 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *********************************************************************************************************************/
 
 #include "manager/node_manager.hpp"
+#include "manager/recording_state.hpp"  // Metrolla: recording playback under the driver contract
 
 #include <rs_driver/macro/version.hpp>
 #include <signal.h>
+#include <cstdlib>
 
 #ifdef ROS_FOUND
 #include <ros/ros.h>
@@ -100,6 +102,17 @@ int main(int argc, char** argv)
 #elif ROS2_FOUND
   std::shared_ptr<rclcpp::Node> nd = rclcpp::Node::make_shared("param_handle");
   std::string path = nd->declare_parameter<std::string>("config_path", "");
+  // Metrolla: recording playback under the driver contract (docs/METROLLA_DRIVER_CONTRACT.md).
+  // Both parameters are off by default; the contract sets them only with RECORDING_FILE. With
+  // metrolla_recording the pcap source is paced at the capture's own frame rate, its loops are
+  // counted and the end of a single play is logged once; recording_state_file is where that
+  // state is written. METROLLA_RECORDING_STARTED_AT is the start time the contract wrote there.
+  {
+    const bool recording = nd->declare_parameter<bool>("metrolla_recording", false);
+    const std::string state_file = nd->declare_parameter<std::string>("recording_state_file", "");
+    const char* started_at = std::getenv("METROLLA_RECORDING_STARTED_AT");
+    metrolla::RecordingState::Get().Configure(recording, state_file, started_at ? started_at : "");
+  }
 #endif
 
 #if defined(ROS_FOUND) || defined(ROS2_FOUND)

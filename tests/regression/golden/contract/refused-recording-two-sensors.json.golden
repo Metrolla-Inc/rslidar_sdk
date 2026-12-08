@@ -1,0 +1,9 @@
+exit: 1
+--- stdout
+{
+  "refused": [
+    "RECORDING_FILE='/var/lib/metrolla/recordings/helios-two-sensors.pcap' holds MSOP packets to DATA_PORT 6699 from 2 senders: 192.168.1.200 (12 packets), 192.168.1.201 (12 packets). The driver does not tell senders apart and would decode them into one cloud; accepted: a capture of one sensor. Cut it on the host: tcpdump -r IN -w OUT 'src host <the sensor>'"
+  ]
+}
+--- stderr
+rslidar-driver: refusing to start: RECORDING_FILE='/var/lib/metrolla/recordings/helios-two-sensors.pcap' holds MSOP packets to DATA_PORT 6699 from 2 senders: 192.168.1.200 (12 packets), 192.168.1.201 (12 packets). The driver does not tell senders apart and would decode them into one cloud; accepted: a capture of one sensor. Cut it on the host: tcpdump -r IN -w OUT 'src host <the sensor>'

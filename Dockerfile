@@ -4,6 +4,9 @@
 FROM ros:jazzy-ros-base@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6
 # Every LIDAR_MODEL the contract takes (docker/rslidar_env.py MODELS), read by metrolla-edge.
 LABEL com.metrolla.driver.models="rs128,rs16,rs32,rs48,rs80,rsairy,rsairylite-eth,rsbp,rse1,rsemx,rsfairy,rshelios,rshelios-16p,rsm1,rsm1-jumbo,rsm2,rsm3,rsmx,rsp128,rsp48,rsp80"
+# The recording formats the contract plays itself (RECORDING_FORMAT; docs/METROLLA_DRIVER_CONTRACT.md,
+# "Recording playback"): rs_driver reads the file with libpcap, which reads both.
+LABEL com.metrolla.driver.recording="pcap,pcapng"
 
 # Install dependencies
 RUN apt-get update && apt-get install -y \

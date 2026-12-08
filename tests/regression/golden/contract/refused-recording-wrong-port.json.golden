@@ -1,0 +1,9 @@
+exit: 1
+--- stdout
+{
+  "refused": [
+    "RECORDING_FILE='/var/lib/metrolla/recordings/helios-6700.pcap' has no UDP packet to DATA_PORT 6699 (13 packets read); the UDP destination ports it holds: 6700 (12 packets), 7789 (1 packets). Accepted: set DATA_PORT to the port the sensor sent its data to (RoboSense MSOP packets go to port 6700: set DATA_PORT=6700)"
+  ]
+}
+--- stderr
+rslidar-driver: refusing to start: RECORDING_FILE='/var/lib/metrolla/recordings/helios-6700.pcap' has no UDP packet to DATA_PORT 6699 (13 packets read); the UDP destination ports it holds: 6700 (12 packets), 7789 (1 packets). Accepted: set DATA_PORT to the port the sensor sent its data to (RoboSense MSOP packets go to port 6700: set DATA_PORT=6700)

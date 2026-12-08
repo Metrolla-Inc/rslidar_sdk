@@ -33,6 +33,8 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #pragma once
 
 #include "source/source.hpp"
+#include "manager/recording_state.hpp"  // Metrolla: recording playback under the driver contract
+#include "source/recording_probe.hpp"   // Metrolla: the recording's frame rate
 
 #include <rs_driver/api/lidar_driver.hpp>
 #include <rs_driver/utility/sync_queue.hpp>
@@ -75,10 +77,11 @@ protected:
 #endif
   std::thread point_cloud_process_thread_;
   bool to_exit_process_;
+  bool metrolla_recording_;  ///< Metrolla: a recording played under the driver contract (off by default)
 };
 
 SourceDriver::SourceDriver(SourceType src_type)
-  : Source(src_type), to_exit_process_(false)
+  : Source(src_type), to_exit_process_(false), metrolla_recording_(false)
 {
 }
 
@@ -147,6 +150,43 @@ inline void SourceDriver::init(const YAML::Node& config)
     default:
       driver_param.input_type = InputType::RAW_PACKET;
       break;
+  }
+
+  // Metrolla: a recording played under the driver contract (-p metrolla_recording:=true; never
+  // in legacy mode or live). rs_driver's reader plays 10 frames a second at pcap_rate 1 whatever
+  // the capture's own rate, so the first clouds are decoded once to measure the frame period
+  // (source/recording_probe.hpp) and pcap_rate is set to match; a file rs_driver makes no cloud
+  // of is refused here, before anything is published.
+  metrolla_recording_ = (src_type_ == SourceType::MSG_FROM_PCAP) && metrolla::RecordingState::Get().Enabled();
+  if (metrolla_recording_)
+  {
+    const metrolla::RecordingProbe probe = metrolla::ProbeRecording(driver_param);
+    if (probe.clouds == 0)
+    {
+      std::cerr << "rslidar-driver: refusing to start: RECORDING_FILE='" << driver_param.input_param.pcap_path
+                << "': rs_driver "
+                << (probe.opened ? "decoded no point cloud from it" : "cannot open it (libpcap)")
+                << " as lidar_type " << lidar_type << " with MSOP port " << driver_param.input_param.msop_port
+                << " and DIFOP port " << driver_param.input_param.difop_port
+                << (probe.reported.empty() ? "" : " (it reported: " + probe.reported + ")")
+                << "; accepted: a capture of this LIDAR_MODEL's MSOP packets"
+                << " (and DIFOP packets where the model takes its angles from them)" << std::endl;
+      std::cout.flush();
+      _exit(1);  // nothing is running yet; exit code 1 as every refusal, no teardown of ROS half-started
+    }
+    if (probe.delay_ms > 0)
+    {
+      driver_param.input_param.pcap_rate = probe.pcap_rate;
+      std::cout << "rslidar-driver: recording: frame period " << probe.period * 1000.0
+                << " ms by the packets' own clock (" << probe.clouds << " clouds read): playing one frame every "
+                << probe.delay_ms << " ms (pcap_rate " << probe.pcap_rate << ")" << std::endl;
+    }
+    else
+    {
+      std::cout << "rslidar-driver: recording: frame period not measurable from the packets' own clock ("
+                << probe.clouds << " clouds read): playing at rs_driver's 10 frames a second (pcap_rate "
+                << driver_param.input_param.pcap_rate << ")" << std::endl;
+    }
   }
 
   driver_param.print();
@@ -258,16 +298,41 @@ void SourceDriver::processPointCloud()
     std::shared_ptr<LidarPointCloudMsg> msg = point_cloud_queue_.popWait(1000);
     if (msg.get() == NULL)
     {
+      if (metrolla_recording_)  // Metrolla: the loop count and the end of a single play
+      {
+        metrolla::RecordingState::Get().Poll(false);
+      }
       continue;
     }
     sendPointCloud(msg);
     
     free_point_cloud_queue_.push(msg);
+    if (metrolla_recording_)
+    {
+      metrolla::RecordingState::Get().Poll(true);
+    }
   }
 }
 
 inline void SourceDriver::putException(const lidar::Error& msg)
 {
+  // Metrolla: with a recording played under the driver contract, the reader's two end-of-file
+  // messages are the loop count and the end of a single play (manager/recording_state.hpp), not a
+  // log line per loop. Without metrolla_recording the vendor's lines below are unchanged.
+  if (metrolla_recording_)
+  {
+    if (msg.error_code == lidar::ERRCODE_PCAPREPEAT)
+    {
+      metrolla::RecordingState::Get().OnRewind();
+      return;
+    }
+    if (msg.error_code == lidar::ERRCODE_PCAPEXIT)
+    {
+      metrolla::RecordingState::Get().OnFileEnd();
+      return;
+    }
+  }
+
   switch (msg.error_code_type)
   {
     case lidar::ErrCodeType::INFO_CODE:

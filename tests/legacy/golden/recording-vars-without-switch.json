@@ -1,0 +1,24 @@
+{
+  "exec": {
+    "argv": [
+      "ros2",
+      "launch",
+      "rslidar_sdk",
+      "start.py"
+    ],
+    "env": {
+      "RECORDING_FILE": "/var/lib/metrolla/recordings/east.pcap",
+      "RECORDING_FORMAT": "pcap",
+      "RECORDING_LOOP": "0",
+      "RECORDING_METADATA": "/var/lib/metrolla/recordings/east.json",
+      "RECORDING_STAMPS": "recorded",
+      "RECORDING_STATE_FILE": "/run/metrolla/recording-state/east.json",
+      "ROS_DISTRO": "jazzy",
+      "ROS_LOCALHOST_ONLY": "1",
+      "SOURCED": "/opt/ros/jazzy:/ros2_ws/install"
+    }
+  },
+  "exit": 0,
+  "stderr": "",
+  "stdout": ""
+}

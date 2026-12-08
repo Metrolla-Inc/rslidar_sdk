@@ -35,7 +35,10 @@ jobs:
       - name: Install test tools
         run: python -m pip install pytest==9.0.1 pyyaml==6.0.3 shellcheck-py==0.11.0.1
 
-      - name: Env contract, legacy entrypoint, smoke packets against rs_driver (pytest)
+      - name: libpcap and yaml-cpp (the recording tests build rs_driver's own pcap reader and the node's source)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libpcap-dev libyaml-cpp-dev
+
+      - name: Env contract, recording playback, legacy entrypoint, smoke packets against rs_driver (pytest)
         run: python -m pytest tests/unit tests/legacy -v
 
       - name: shellcheck (new scripts; ros_entrypoint.sh's legacy part is kept byte-identical to v1.5.18)
@@ -121,7 +124,7 @@ jobs:
           fi
           docker logout ghcr.io >/dev/null 2>&1 || true
 
-      - name: Smoke (legacy mode and contract against a fake sensor sending synthetic packets)
+      - name: Smoke (legacy mode and contract against a fake sensor sending synthetic packets; recording playback from synthetic captures)
         env:
           OLD_IMAGE: ${{ steps.old.outputs.image }}
         run: docker/smoke/smoke.sh rslidar_drivers:ci "$OLD_IMAGE"

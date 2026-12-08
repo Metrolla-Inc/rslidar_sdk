@@ -1,0 +1,9 @@
+exit: 1
+--- stdout
+{
+  "refused": [
+    "RECORDING_FILE='/var/lib/metrolla/recordings/notes.pcap' is not a pcap or pcapng file (it starts 74 68 69 73); accepted: a pcap (magic d4 c3 b2 a1, a1 b2 c3 d4, 4d 3c b2 a1 or a1 b2 3c 4d) or pcapng (0a 0d 0d 0a) capture, not compressed"
+  ]
+}
+--- stderr
+rslidar-driver: refusing to start: RECORDING_FILE='/var/lib/metrolla/recordings/notes.pcap' is not a pcap or pcapng file (it starts 74 68 69 73); accepted: a pcap (magic d4 c3 b2 a1, a1 b2 c3 d4, 4d 3c b2 a1 or a1 b2 3c 4d) or pcapng (0a 0d 0d 0a) capture, not compressed
